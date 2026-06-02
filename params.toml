@@ -1,0 +1,43 @@
+# params.toml — Central parameter file for the synthetic enterovirus outbreak.
+#
+# Consumed by:
+#   generate_data.jl  (Julia stdlib TOML parser)
+#   plot_data.R       (RcppTOML::parseTOML)
+#
+# CLI flags passed to generate_data.jl override any values set here.
+
+# ── Simulation control ────────────────────────────────────────────────────────
+[simulation]
+days     = 1095         # simulation length in days (36 months)
+seed     = 42           # RNG seed for Poisson observation noise
+data_dir = "data"       # directory for output CSV and metadata JSON
+base_date = "2026-03-01" # calendar date of Day 1 (used by plot_data.R)
+
+# ── Transmission — two seasonal routes ───────────────────────────────────────
+[transmission]
+# Respiratory route (autumn-peaking, e.g. back-to-school)
+beta_resp_0 = 0.027   # baseline probability per contact per day
+delta_resp  = 0.40    # seasonal amplitude  (0 = no seasonality, 1 = fully seasonal)
+phi_resp    = 185.0   # phase offset in days from 1 March → peak ~September
+
+# Fecal-oral route (summer-peaking, warm/wet season)
+beta_fo_0  = 0.013    # baseline probability per contact per day
+delta_fo   = 0.50     # seasonal amplitude
+phi_fo     = 92.0     # phase offset in days from 1 March → peak ~June
+
+# ── Disease natural history ───────────────────────────────────────────────────
+[disease]
+sigma         = 0.25          # 1 / mean incubation period  (mean = 4 days)
+gamma         = 0.142857      # 1 / mean infectious period  (mean = 7 days)
+cross_protect = 0.10          # cross-immunity: strain-1 recovery gives 10% protection vs strain 2
+omega         = 0.005556      # waning rate = 1/180 → mean immunity duration ~6 months (SEIRS)
+
+# ── Spatial coupling ──────────────────────────────────────────────────────────
+[spatial]
+epsilon = 0.02   # fraction of local force-of-infection contributed by each adjacent region
+
+# ── Strain 2 ─────────────────────────────────────────────────────────────────
+[strain2]
+beta_scale = 1.43   # transmissibility multiplier relative to strain 1
+emerge_day = 270.0  # day on which strain 2 is seeded (~9 months in, late November)
+seed_E2    = 5.0    # initial exposed individuals in London (15-44) at emergence
